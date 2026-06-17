@@ -1,0 +1,110 @@
+﻿<Window x:Class="PptAnimationPoc.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PptAnimationPoc"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <DockPanel>
+
+        <!-- Toolbar -->
+        <Border DockPanel.Dock="Top" Background="#252526" Padding="12">
+            <StackPanel>
+                <TextBlock Text="Each button replays a PowerPoint-style effect using native WPF Storyboards/animations. No external libraries."
+                           Foreground="#CCCCCC" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                <WrapPanel>
+                    <Button Content="▶ Play entrance sequence" Click="PlaySequence_Click" Margin="4" Padding="12,6"/>
+                    <Button Content="Fade In" Click="FadeIn_Click" Margin="4" Padding="12,6"/>
+                    <Button Content="Fly In (Left)" Click="FlyIn_Click" Margin="4" Padding="12,6"/>
+                    <Button Content="Wipe (Left→Right)" Click="Wipe_Click" Margin="4" Padding="12,6"/>
+                    <Button Content="Zoom / Grow" Click="Zoom_Click" Margin="4" Padding="12,6"/>
+                    <Button Content="Spin (emphasis)" Click="Spin_Click" Margin="4" Padding="12,6"/>
+                    <Button Content="Motion Path" Click="MotionPath_Click" Margin="4" Padding="12,6"/>
+                    <Button Content="Fade Out (exit)" Click="FadeOut_Click" Margin="4" Padding="12,6"/>
+                    <Button Content="⟲ Reset" Click="Reset_Click" Margin="4" Padding="12,6"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Background="#007ACC" Padding="10,5">
+            <TextBlock x:Name="StatusText" Foreground="White" Text="Ready. Click a button to play an effect."/>
+        </Border>
+
+        <!-- Slide stage (scales to fit) -->
+        <Viewbox Margin="16" Stretch="Uniform">
+            <Border Width="960" Height="540" Background="White"
+                    BorderBrush="#444" BorderThickness="1" SnapsToDevicePixels="True">
+                <Canvas x:Name="SlideCanvas" ClipToBounds="True" Width="960" Height="540">
+
+                    <!-- Title (Fade In / Fade Out target) -->
+                    <TextBlock x:Name="TitleText" Canvas.Left="80" Canvas.Top="60"
+                               Text="WPF Animation POC" FontSize="48" FontWeight="Bold"
+                               Foreground="#1F3864" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="TitleScale" ScaleX="1" ScaleY="1"/>
+                                <TranslateTransform x:Name="TitleTranslate" X="0" Y="0"/>
+                            </TransformGroup>
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+
+                    <!-- Box: Fly In / Zoom / Spin target (image stand-in) -->
+                    <Border x:Name="BoxShape" Canvas.Left="80" Canvas.Top="170"
+                            Width="300" Height="210" Background="#2E75B6" CornerRadius="8"
+                            Opacity="0" RenderTransformOrigin="0.5,0.5">
+                        <TextBlock Text="Shape / Image" Foreground="White" FontSize="22"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="BoxScale" ScaleX="1" ScaleY="1"/>
+                                <RotateTransform x:Name="BoxRotate" Angle="0"/>
+                                <TranslateTransform x:Name="BoxTranslate" X="0" Y="0"/>
+                            </TransformGroup>
+                        </Border.RenderTransform>
+                    </Border>
+
+                    <!-- Bullets: fly in one-by-one during the sequence -->
+                    <TextBlock x:Name="Bullet1" Canvas.Left="430" Canvas.Top="175"
+                               Text="•  Entrance effects" FontSize="28" Foreground="#333" Opacity="0">
+                        <TextBlock.RenderTransform>
+                            <TranslateTransform x:Name="Bullet1Translate" X="60" Y="0"/>
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+                    <TextBlock x:Name="Bullet2" Canvas.Left="430" Canvas.Top="225"
+                               Text="•  Emphasis effects" FontSize="28" Foreground="#333" Opacity="0">
+                        <TextBlock.RenderTransform>
+                            <TranslateTransform x:Name="Bullet2Translate" X="60" Y="0"/>
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+                    <TextBlock x:Name="Bullet3" Canvas.Left="430" Canvas.Top="275"
+                               Text="•  Motion paths + exit" FontSize="28" Foreground="#333" Opacity="0">
+                        <TextBlock.RenderTransform>
+                            <TranslateTransform x:Name="Bullet3Translate" X="60" Y="0"/>
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+
+                    <!-- Wipe target (revealed via animated clip) -->
+                    <Border x:Name="WipeShape" Canvas.Left="430" Canvas.Top="345"
+                            Width="430" Height="120" Background="#70AD47" CornerRadius="8">
+                        <TextBlock Text="Wipe target" Foreground="White" FontSize="24"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border.Clip>
+                            <RectangleGeometry x:Name="WipeClip" Rect="0,0,0,120"/>
+                        </Border.Clip>
+                    </Border>
+
+                    <!-- Moving dot (motion path target) -->
+                    <Ellipse x:Name="MovingDot" Width="44" Height="44" Fill="#C00000"
+                             Canvas.Left="80" Canvas.Top="430">
+                        <Ellipse.RenderTransform>
+                            <MatrixTransform x:Name="DotMatrix"/>
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+
+                </Canvas>
+            </Border>
+        </Viewbox>
+    </DockPanel>
+</Window>
